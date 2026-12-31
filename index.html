@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Happy New Year 2027, Deeksha 🥰</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: radial-gradient(circle at top, #172a4f 0%, #0d1b38 55%, #070e20 100%);
+      --gold: #ffd54f;
+      --gold-deep: #ffb300;
+      --purple-card: rgba(20, 39, 76, 0.74);
+      --pink-accent: #ff80ab;
+      --text-main: #fff8e7;
+      --text-muted: #c6d4f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden; /* Zero scrolling - pure step-by-step experience */
+      font-family: 'Quicksand', sans-serif;
+      background: var(--bg);
+      color: var(--text-main);
+    }
+
+    /* Fullscreen falling hearts, stars, glowing dots + fireworks canvas */
+    #fxCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Top Progress Dots */
+    .progress-bar {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 10px;
+      z-index: 20;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(255, 213, 79, 0.28);
+      border: 1px solid rgba(255, 213, 79, 0.5);
+      transition: all 0.35s ease;
+    }
+
+    .dot.active {
+      width: 26px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--gold), var(--gold-deep));
+      box-shadow: 0 0 12px rgba(255, 213, 79, 0.7);
+    }
+
+    /* Soft Music Toggle Button (Top-Right) */
+    .music-toggle {
+      position: fixed;
+      top: 14px;
+      right: 16px;
+      z-index: 25;
+      background: rgba(20, 39, 76, 0.8);
+      border: 1px solid rgba(255, 213, 79, 0.5);
+      color: var(--gold);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .music-toggle:hover {
+      transform: scale(1.08);
+      background: rgba(255, 213, 79, 0.18);
+    }
+
+    .music-toggle.playing {
+      animation: softGlow 2s infinite alternate;
+    }
+
+    @keyframes softGlow {
+      from { box-shadow: 0 0 8px rgba(255, 213, 79, 0.3); }
+      to { box-shadow: 0 0 18px rgba(255, 213, 79, 0.75); }
+    }
+
+    /* Step Container */
+    .step {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4.5rem 1.2rem 2rem;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.95) translateY(20px);
+      transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .step.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1) translateY(0);
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(255, 213, 79, 0.14);
+      border: 1px solid rgba(255, 213, 79, 0.45);
+      color: var(--gold);
+      padding: 0.38rem 1.1rem;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      margin-bottom: 0.9rem;
+      letter-spacing: 0.5px;
+      box-shadow: 0 0 18px rgba(255, 213, 79, 0.16);
+    }
+
+    h1, h2.script-title {
+      font-family: 'Dancing Script', cursive;
+      color: var(--gold);
+      text-shadow: 0 0 22px rgba(255, 213, 79, 0.45);
+      line-height: 1.15;
+    }
+
+    h1 { font-size: clamp(2.5rem, 8vw, 4rem); margin-bottom: 0.6rem; }
+    h2.script-title { font-size: clamp(2.1rem, 6vw, 3rem); margin-bottom: 0.5rem; }
+
+    .subtitle {
+      font-size: 0.98rem;
+      color: var(--text-muted);
+      max-width: 500px;
+      line-height: 1.55;
+      margin-bottom: 1.4rem;
+    }
+
+    /* Countdown Timer */
+    .timer-grid {
+      display: flex;
+      gap: 0.7rem;
+      justify-content: center;
+      margin-bottom: 1.8rem;
+      flex-wrap: wrap;
+    }
+
+    .time-box {
+      background: var(--purple-card);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 213, 79, 0.4);
+      border-radius: 16px;
+      min-width: 68px;
+      padding: 0.7rem 0.55rem;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .time-box span {
+      display: block;
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .time-box small {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    /* Buttons */
+    .gold-btn {
+      background: linear-gradient(135deg, #ffe082, #ffb300);
+      color: #220b36;
+      border: none;
+      padding: 0.8rem 1.8rem;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(255, 179, 0, 0.35);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .gold-btn:hover { transform: translateY(-2px) scale(1.03); }
+    .gold-btn:active { transform: scale(0.96); }
+
+    .nav-row {
+      display: flex;
+      gap: 0.8rem;
+      margin-top: 1.5rem;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ghost-btn {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--gold);
+      border: 1px solid rgba(255, 213, 79, 0.4);
+      padding: 0.72rem 1.3rem;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .ghost-btn:hover { background: rgba(255, 213, 79, 0.16); }
+
+    /* Step 2: 3 Interactive Firecrackers */
+    .rockets-stage {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      gap: clamp(1.2rem, 6vw, 3.2rem);
+      margin: 1.2rem 0 0.8rem;
+      min-height: 170px;
+      width: 100%;
+      max-width: 520px;
+      position: relative;
+    }
+
+    .rocket-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      cursor: pointer;
+      transition: transform 0.25s ease;
+    }
+
+    .rocket-slot:hover .rocket { transform: translateY(-6px) scale(1.06); }
+
+    .rocket {
+      width: 68px;
+      height: 112px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: transform 0.25s ease;
+    }
+
+    .rocket-cone {
+      width: 0;
+      height: 0;
+      border-left: 24px solid transparent;
+      border-right: 24px solid transparent;
+      border-bottom: 34px solid var(--gold);
+      filter: drop-shadow(0 0 8px rgba(255, 213, 79, 0.55));
+    }
+
+    .rocket-body {
+      width: 40px;
+      height: 60px;
+      background: linear-gradient(135deg, #1e3a6e, #335c9c);
+      border: 2px solid var(--gold);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: var(--gold);
+      font-size: 1.15rem;
+      box-shadow: 0 0 18px rgba(79, 138, 224, 0.45);
+    }
+
+    .rocket-flame {
+      width: 16px;
+      height: 22px;
+      background: radial-gradient(circle, #fff59d 10%, #ff9800 60%, transparent 100%);
+      border-radius: 50%;
+      margin-top: -3px;
+      animation: flicker 0.18s infinite alternate;
+    }
+
+    @keyframes flicker {
+      from { transform: scaleY(0.85) scaleX(0.95); opacity: 0.85; }
+      to { transform: scaleY(1.25) scaleX(1.05); opacity: 1; }
+    }
+
+    .rocket.launching {
+      position: fixed;
+      z-index: 40;
+      pointer-events: none;
+      animation: swirlShootUp 0.95s cubic-bezier(0.22, 0.85, 0.35, 1) forwards;
+    }
+
+    @keyframes swirlShootUp {
+      0% { transform: translate(0px, 0px) rotate(0deg) scale(1); opacity: 1; }
+      20% { transform: translate(28px, -12vh) rotate(14deg) scale(0.98); opacity: 1; }
+      40% { transform: translate(-26px, -26vh) rotate(-14deg) scale(0.95); opacity: 1; }
+      60% { transform: translate(22px, -40vh) rotate(12deg) scale(0.92); opacity: 1; }
+      80% { transform: translate(-14px, -54vh) rotate(-8deg) scale(0.88); opacity: 1; }
+      95% { transform: translate(0px, -64vh) rotate(0deg) scale(0.65); opacity: 0.9; }
+      100% { transform: translate(0px, -66vh) rotate(0deg) scale(0.2); opacity: 0; }
+    }
+
+    .rocket-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--gold);
+      background: rgba(255, 213, 79, 0.12);
+      border: 1px solid rgba(255, 213, 79, 0.3);
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      transition: all 0.3s ease;
+    }
+
+    .rocket-slot.done .rocket-label {
+      background: rgba(255, 128, 171, 0.18);
+      border-color: var(--pink-accent);
+      color: var(--pink-accent);
+    }
+
+    /* Pop-out Wish & Letter Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 12, 26, 0.78);
+      backdrop-filter: blur(7px);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.2rem;
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    .wish-modal {
+      background: linear-gradient(155deg, #15284d, #0a1428);
+      border: 2px solid var(--gold);
+      border-radius: 24px;
+      padding: 1.8rem 1.5rem;
+      max-width: 460px;
+      width: 100%;
+      max-height: 82vh;
+      overflow-y: auto;
+      text-align: center;
+      box-shadow: 0 0 40px rgba(255, 213, 79, 0.25);
+      position: relative;
+      animation: popIn 0.38s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.65) translateY(30px); opacity: 0; }
+      to { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    .wish-modal .emoji-top { font-size: 2.6rem; margin-bottom: 0.5rem; }
+    .wish-modal h3 {
+      font-family: 'Dancing Script', cursive;
+      font-size: 2rem;
+      color: var(--gold);
+      margin-bottom: 0.75rem;
+    }
+    .wish-modal p {
+      font-size: 0.98rem;
+      line-height: 1.68;
+      color: var(--text-main);
+      white-space: pre-line;
+      margin-bottom: 1.3rem;
+    }
+
+    .letter-text { text-align: left !important; }
+    .letter-sign {
+      font-family: 'Dancing Script', cursive;
+      font-size: 1.65rem;
+      color: var(--gold);
+      text-align: right;
+      margin-bottom: 1rem;
+    }
+
+    /* Step 3: Secret Letter Envelope */
+    .envelope {
+      width: 280px;
+      height: 180px;
+      background: linear-gradient(135deg, #1a3566, #2b5294);
+      border: 2px solid var(--gold);
+      border-radius: 18px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 12px 35px rgba(255, 213, 79, 0.22);
+      overflow: hidden;
+      transition: transform 0.25s ease;
+    }
+
+    .envelope:hover { transform: translateY(-6px) scale(1.02); }
+
+    .envelope::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 55%;
+      background: linear-gradient(180deg, rgba(255, 213, 79, 0.28), rgba(255, 213, 79, 0.05));
+      clip-path: polygon(0 0, 50% 100%, 100% 0);
+    }
+
+    .env-seal {
+      position: relative;
+      z-index: 2;
+      background: linear-gradient(135deg, #ffe082, #ffb300);
+      color: #220b36;
+      font-weight: 700;
+      padding: 0.55rem 1.2rem;
+      border-radius: 999px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+      font-size: 0.92rem;
+    }
+
+    /* Step 4: 3D Flip Cards */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.9rem;
+      width: 100%;
+      max-width: 680px;
+      margin-top: 0.6rem;
+    }
+
+    @media (max-width: 640px) {
+      .cards-grid { grid-template-columns: 1fr; max-width: 310px; }
+      .flip-card { height: 105px !important; }
+    }
+
+    .flip-card { height: 165px; perspective: 900px; cursor: pointer; }
+    .flip-inner {
+      position: relative; width: 100%; height: 100%;
+      transition: transform 0.55s ease;
+      transform-style: preserve-3d;
+    }
+    .flip-card.flipped .flip-inner { transform: rotateY(180deg); }
+    .flip-front, .flip-back {
+      position: absolute; inset: 0; backface-visibility: hidden;
+      border-radius: 18px; padding: 0.9rem;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      border: 1.5px solid rgba(255, 213, 79, 0.55);
+      background: var(--purple-card);
+      backdrop-filter: blur(8px);
+    }
+    .flip-front { color: var(--gold); font-weight: 700; font-size: 0.96rem; }
+    .flip-front span { font-size: 1.7rem; margin-bottom: 0.25rem; }
+    .flip-back {
+      transform: rotateY(180deg);
+      background: linear-gradient(145deg, #1a3360, #0d1a33);
+      color: var(--text-main);
+      font-size: 0.86rem;
+      line-height: 1.45;
+    }
+
+    /* Step 5: Grand Finale */
+    .final-heart {
+      font-size: 3.6rem;
+      margin-bottom: 0.5rem;
+      animation: pulse 1.4s infinite ease-in-out;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.16); }
+    }
+
+    .tiny-note {
+      margin-top: 1.2rem;
+      font-size: 0.82rem;
+      color: rgba(255, 213, 79, 0.72);
+    }
+  </style>
+</head>
+<body>
+  <!-- Continuous Background Animation & Fireworks Canvas -->
+  <canvas id="fxCanvas"></canvas>
+
+  <!-- Music Toggle Button -->
+  <button class="music-toggle" id="musicBtn" onclick="toggleMusic()" title="Toggle Music" aria-label="Toggle Music">🔇</button>
+
+  <!-- Step Progress Dots -->
+  <div class="progress-bar" id="progressBar">
+    <div class="dot active"></div>
+    <div class="dot"></div>
+    <div class="dot"></div>
+    <div class="dot"></div>
+    <div class="dot"></div>
+  </div>
+
+  <!-- STEP 1: Welcome & Live Countdown -->
+  <section class="step active" id="step0">
+    <div class="badge">Midnight 2027 Special</div>
+    <h1>Happy New Year,<br />Deeksha 🥰</h1>
+    <p class="subtitle">
+      A little golden surprise made just for you. Tap through step by step and enjoy every moment ✨
+    </p>
+    <div class="timer-grid" id="timerGrid">
+      <div class="time-box"><span id="days">00</span><small>Days</small></div>
+      <div class="time-box"><span id="hours">00</span><small>Hours</small></div>
+      <div class="time-box"><span id="minutes">00</span><small>Mins</small></div>
+      <div class="time-box"><span id="seconds">00</span><small>Secs</small></div>
+    </div>
+    <button class="gold-btn" onclick="startExperience()">
+      Start Our 2027 ✨
+    </button>
+  </section>
+
+  <!-- STEP 2: 3 Interactive Firecracker Wishes -->
+  <section class="step" id="step1">
+    <div class="badge">🎆 3 Golden Wishes For You</div>
+    <h2 class="script-title">Light Up the Firecrackers</h2>
+    <p class="subtitle">Tap each firecracker below to launch it into the sky and unlock your New Year wish 💖</p>
+
+    <div class="rockets-stage">
+      <div class="rocket-slot" id="slot0" onclick="launchRocket(0)">
+        <div class="rocket" id="rocket0">
+          <div class="rocket-cone"></div>
+          <div class="rocket-body">1</div>
+          <div class="rocket-flame"></div>
+        </div>
+        <div class="rocket-label" id="label0">Wish #1</div>
+      </div>
+
+      <div class="rocket-slot" id="slot1" onclick="launchRocket(1)">
+        <div class="rocket" id="rocket1">
+          <div class="rocket-cone"></div>
+          <div class="rocket-body">2</div>
+          <div class="rocket-flame"></div>
+        </div>
+        <div class="rocket-label" id="label1">Wish #2</div>
+      </div>
+
+      <div class="rocket-slot" id="slot2" onclick="launchRocket(2)">
+        <div class="rocket" id="rocket2">
+          <div class="rocket-cone"></div>
+          <div class="rocket-body">3</div>
+          <div class="rocket-flame"></div>
+        </div>
+        <div class="rocket-label" id="label2">Wish #3</div>
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <button class="ghost-btn" onclick="goStep(0)">← Back</button>
+      <button class="gold-btn" onclick="goStep(2)">Next Step →</button>
+    </div>
+  </section>
+
+  <!-- STEP 3: Secret Letter Envelope -->
+  <section class="step" id="step2">
+    <div class="badge">💌 From Shivansh</div>
+    <h2 class="script-title">A Midnight Letter For You</h2>
+    <p class="subtitle">Tap the golden envelope to open my New Year message.</p>
+
+    <div class="envelope" onclick="openLetter()">
+      <div class="env-seal">Tap to Open</div>
+    </div>
+
+    <div class="nav-row">
+      <button class="ghost-btn" onclick="goStep(1)">← Back</button>
+      <button class="gold-btn" onclick="goStep(3)">Next Step →</button>
+    </div>
+  </section>
+
+  <!-- STEP 4: Our 2027 Promises Flip Cards -->
+  <section class="step" id="step3">
+    <div class="badge">🌙 Our Little World</div>
+    <h2 class="script-title">Our 2027 Promises</h2>
+    <p class="subtitle">Tap each card to flip it and see what I'm promising you this year.</p>
+
+    <div class="cards-grid">
+      <div class="flip-card" onclick="this.classList.toggle('flipped')">
+        <div class="flip-inner">
+          <div class="flip-front"><span>📱</span>Endless Reels</div>
+          <div class="flip-back">Sending you the cutest & funniest reels and stickers every single day, no matter the distance.</div>
+        </div>
+      </div>
+      <div class="flip-card" onclick="this.classList.toggle('flipped')">
+        <div class="flip-inner">
+          <div class="flip-front"><span>✨</span>Always Listening</div>
+          <div class="flip-back">Being right there for your late-night texts, happy rants, and every little thought in between.</div>
+        </div>
+      </div>
+      <div class="flip-card" onclick="this.classList.toggle('flipped')">
+        <div class="flip-inner">
+          <div class="flip-front"><span>💛</span>Us in 2027</div>
+          <div class="flip-back">Loving you softer, cheering for your dreams, and counting down to the day we finally meet!</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <button class="ghost-btn" onclick="goStep(2)">← Back</button>
+      <button class="gold-btn" onclick="goStep(4); finaleFireworks();">Final Surprise →</button>
+    </div>
+  </section>
+
+  <!-- STEP 5: Grand Finale -->
+  <section class="step" id="step4">
+    <div class="final-heart">💖</div>
+    <h1>Here's To Us,<br />My Love! 🥂</h1>
+    <p class="subtitle">
+      Thank you for making the past year brighter just by being in it. May 2027 bring you endless smiles, peace, and all the love you deserve.
+    </p>
+    <button class="gold-btn" onclick="finaleFireworks()">Light Up the Sky 🎆</button>
+    <div class="nav-row">
+      <button class="ghost-btn" onclick="goStep(0)">↺ Replay From Start</button>
+    </div>
+    <div class="tiny-note">Made with all my heart by Shivansh for Deeksha 🥰</div>
+  </section>
+
+  <!-- Pop-out Wish Card Modal -->
+  <div class="modal-overlay" id="wishModal" onclick="if(event.target===this) closeModal('wishModal')">
+    <div class="wish-modal">
+      <div class="emoji-top" id="wishEmoji">🎆</div>
+      <h3 id="wishTitle">Wish #1</h3>
+      <p id="wishText"></p>
+      <button class="gold-btn" id="wishBtn" onclick="closeModal('wishModal')">Keeping This Smile 😊💖</button>
+    </div>
+  </div>
+
+  <!-- Letter Modal -->
+  <div class="modal-overlay" id="letterModal" onclick="if(event.target===this) closeModal('letterModal')">
+    <div class="wish-modal">
+      <h3>Hey Deeksha,</h3>
+      <p class="letter-text">Happy New Year 2027! 🥰
+
+Another year flew by so fast, and honestly, you've been such a big part of what made it special. From all the random conversations and reels to just laughing over the silliest things, I'm really glad I get to walk into a brand new year with you.
+
+I hope 2027 brings you tons of happiness, good health, peace of mind, and every single thing you've been working hard for. You deserve all the best things in the world, and I'll always be right here cheering you on.
+
+Here's to more laughs, better memories, and an even brighter year ahead for us. Happy New Year once again! 💕</p>
+      <div class="letter-sign">— Yours, Shivansh 💖</div>
+      <button class="gold-btn" onclick="closeModal('letterModal')">Close Letter ✨</button>
+    </div>
+  </div>
+
+  <script>
+    const wishes = [
+      {
+        emoji: "🌟",
+        title: "Wish #1: Endless Happiness",
+        text: "I wish that in 2027, every morning starts with a real smile on your face and every night ends with a peaceful heart. You deserve nothing less than pure magic, Deeksha.",
+        btnText: "Keeping This Smile 😊💖"
+      },
+      {
+        emoji: "👑",
+        title: "Wish #2: All Your Dreams Come True",
+        text: "May every goal you're quietly working toward turn into a proud milestone this year. I'll be right here clapping the loudest for you every single step of the way!",
+        btnText: "Manifesting This With You ✨"
+      },
+      {
+        emoji: "💞",
+        title: "Wish #3: More Of Us Together",
+        text: "I wish for another year full of sweet texts, cute stickers, zero misunderstandings—and the biggest dream of all: finally meeting you in person soon! 🥰",
+        btnText: "Can't Wait, My Love! 🥰"
+      }
+    ];
+
+    const steps = document.querySelectorAll(".step");
+    const dots = document.querySelectorAll(".dot");
+    let currentStep = 0;
+
+    function goStep(index) {
+      steps[currentStep].classList.remove("active");
+      dots[currentStep].classList.remove("active");
+      currentStep = index;
+      steps[currentStep].classList.add("active");
+      dots[currentStep].classList.add("active");
+    }
+
+    function openLetter() {
+      document.getElementById("letterModal").classList.add("open");
+      burstFirework(window.innerWidth * 0.3, window.innerHeight * 0.25);
+      burstFirework(window.innerWidth * 0.7, window.innerHeight * 0.25);
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    // --- Glitch-Free Native Web Audio API Lo-Fi Music Engine ---
+    let audioCtx = null;
+    let masterGain = null;
+    let lofiTimer = null;
+    let musicStarted = false;
+    let isMusicPlaying = false;
+    let beatStep = 0;
+
+    // Warm frequencies (Hz) for Fmaj7 -> Em7 -> Dm7 -> Cmaj7
+    const chordFreqs = [
+      [174.61, 220.00, 261.63, 329.63], // Fmaj7
+      [164.81, 196.00, 246.94, 293.66], // Em7
+      [146.83, 174.61, 220.00, 261.63], // Dm7
+      [130.81, 164.81, 196.00, 246.94]  // Cmaj7
+    ];
+
+    // Gentle top melody notes (Hz) matching each bar (null = rest)
+    const melodyFreqs = [
+      440.00, null, 523.25, 659.25, null, 587.33, 523.25, null,
+      493.88, null, 392.00, 587.33, null, 523.25, 493.88, null,
+      440.00, null, 349.23, 523.25, null, 440.00, 392.00, null,
+      329.63, null, 392.00, 493.88, 523.25, null, null, null
+    ];
+
+    function playSoftTone(freq, startTime, duration, volume, type = "sine") {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, startTime);
+
+      // Smooth fade-in and fade-out envelope so there are zero clicks/pops
+      gain.gain.setValueAtTime(0.0001, startTime);
+      gain.gain.linearRampToValueAtTime(volume, startTime + Math.min(0.18, duration * 0.25));
+      gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+      osc.connect(gain);
+      gain.connect(masterGain);
+
+      osc.start(startTime);
+      osc.stop(startTime + duration + 0.05);
+    }
+
+    function scheduleBeat() {
+      if (!audioCtx || !isMusicPlaying) return;
+      const now = audioCtx.currentTime;
+      const stepInLoop = beatStep % 32;
+
+      // Play a warm sustained chord every 8 beats (start of each bar)
+      if (stepInLoop % 8 === 0) {
+        const chordIndex = Math.floor(stepInLoop / 8) % chordFreqs.length;
+        chordFreqs[chordIndex].forEach((freq) => {
+          playSoftTone(freq, now, 3.6, 0.045, "triangle");
+        });
+      }
+
+      // Play the soft floating melody note
+      const melFreq = melodyFreqs[stepInLoop];
+      if (melFreq) {
+        playSoftTone(melFreq, now, 1.35, 0.055, "sine");
+      }
+
+      beatStep++;
+    }
+
+    function initAndPlayMusic() {
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContextClass();
+
+          // Warm low-pass filter gives that cozy lo-fi feel with zero CPU lag
+          const lowpass = audioCtx.createBiquadFilter();
+          lowpass.type = "lowpass";
+          lowpass.frequency.setValueAtTime(950, audioCtx.currentTime);
+
+          masterGain = audioCtx.createGain();
+          masterGain.gain.setValueAtTime(0.65, audioCtx.currentTime);
+
+          lowpass.connect(masterGain);
+          masterGain.connect(audioCtx.destination);
+
+          // Route future tones through the warm low-pass filter
+          const realMaster = masterGain;
+          masterGain = lowpass;
+          masterGain._out = realMaster;
+          musicStarted = true;
+        }
+
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+
+        isMusicPlaying = true;
+        if (!lofiTimer) {
+          scheduleBeat();
+          lofiTimer = setInterval(scheduleBeat, 480); // Calm ~62 BPM feel
+        }
+        updateMusicUI();
+      } catch (e) {
+        console.warn("Audio could not start:", e);
+      }
+    }
+
+    function toggleMusic() {
+      if (!musicStarted) {
+        initAndPlayMusic();
+        return;
+      }
+      if (isMusicPlaying) {
+        isMusicPlaying = false;
+        if (lofiTimer) {
+          clearInterval(lofiTimer);
+          lofiTimer = null;
+        }
+      } else {
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        isMusicPlaying = true;
+        scheduleBeat();
+        lofiTimer = setInterval(scheduleBeat, 480);
+      }
+      updateMusicUI();
+    }
+
+    function updateMusicUI() {
+      const btn = document.getElementById("musicBtn");
+      if (isMusicPlaying) {
+        btn.textContent = "🎵";
+        btn.classList.add("playing");
+      } else {
+        btn.textContent = "🔇";
+        btn.classList.remove("playing");
+      }
+    }
+
+    function startExperience() {
+      if (!isMusicPlaying) {
+        initAndPlayMusic();
+      }
+      goStep(1);
+      burstFirework(window.innerWidth / 2, window.innerHeight * 0.28);
+    }
+
+    // Launch rocket animation (swirl + sparkling trail) -> firework burst -> pop out wish card
+    function launchRocket(idx) {
+      const slot = document.getElementById(`slot${idx}`);
+      const rocket = document.getElementById(`rocket${idx}`);
+      const label = document.getElementById(`label${idx}`);
+
+      if (slot.dataset.busy === "1") return;
+      slot.dataset.busy = "1";
+
+      const rect = rocket.getBoundingClientRect();
+      const flying = rocket.cloneNode(true);
+      flying.style.left = rect.left + "px";
+      flying.style.top = rect.top + "px";
+      flying.classList.add("launching");
+      document.body.appendChild(flying);
+
+      rocket.style.opacity = "0.25";
+
+      // Emit a sparkling trail along the swirling rocket path
+      const trailTimer = setInterval(() => {
+        const r = flying.getBoundingClientRect();
+        spawnTrailSpark(r.left + r.width / 2, r.top + r.height * 0.78);
+      }, 35);
+
+      setTimeout(() => {
+        clearInterval(trailTimer);
+        flying.remove();
+        const burstX = rect.left + rect.width / 2;
+        const burstY = Math.max(window.innerHeight * 0.22, 110);
+        burstFirework(burstX, burstY);
+        setTimeout(() => burstFirework(burstX + (Math.random() - 0.5) * 90, burstY + 30), 140);
+
+        document.getElementById("wishEmoji").textContent = wishes[idx].emoji;
+        document.getElementById("wishTitle").textContent = wishes[idx].title;
+        document.getElementById("wishText").textContent = wishes[idx].text;
+        document.getElementById("wishBtn").textContent = wishes[idx].btnText;
+        document.getElementById("wishModal").classList.add("open");
+
+        slot.classList.add("done");
+        label.textContent = "Opened ✓";
+        rocket.style.opacity = "1";
+        slot.dataset.busy = "0";
+      }, 920);
+    }
+
+    function finaleFireworks() {
+      for (let i = 0; i < 4; i++) {
+        setTimeout(() => {
+          burstFirework(
+            window.innerWidth * (0.2 + Math.random() * 0.6),
+            window.innerHeight * (0.18 + Math.random() * 0.32)
+          );
+        }, i * 320);
+      }
+    }
+
+    // Countdown to Jan 1, 2027 00:00:00
+    const targetDate = new Date("January 1, 2027 00:00:00").getTime();
+    function updateTimer() {
+      const diff = targetDate - Date.now();
+      if (diff <= 0) {
+        document.getElementById("timerGrid").innerHTML =
+          "<div style='font-size:1.45rem; font-weight:700; color:#ffd54f;'>🎉 Happy 2027, My Love! 🎉</div>";
+        return;
+      }
+      document.getElementById("days").textContent = String(Math.floor(diff / 86400000)).padStart(2, "0");
+      document.getElementById("hours").textContent = String(Math.floor((diff / 3600000) % 24)).padStart(2, "0");
+      document.getElementById("minutes").textContent = String(Math.floor((diff / 60000) % 60)).padStart(2, "0");
+      document.getElementById("seconds").textContent = String(Math.floor((diff / 1000) % 60)).padStart(2, "0");
+    }
+    updateTimer();
+    setInterval(updateTimer, 1000);
+
+    // Canvas: Falling Hearts/Stars/Glowing Dots + Golden/Pink/Purple Fireworks
+    const canvas = document.getElementById("fxCanvas");
+    const ctx = canvas.getContext("2d");
+    let w, h;
+    const falling = [];
+    const glowDots = [];
+    const sparks = [];
+    const emojis = ["💖", "✨", "💛", "🌟", "💕"];
+
+    function resize() {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    for (let i = 0; i < 24; i++) {
+      falling.push({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        size: 13 + Math.random() * 14,
+        speedY: 0.55 + Math.random() * 1.1,
+        sway: Math.random() * Math.PI * 2,
+        swaySpeed: 0.015 + Math.random() * 0.02,
+        emoji: emojis[Math.floor(Math.random() * emojis.length)],
+        alpha: 0.35 + Math.random() * 0.5
+      });
+    }
+
+    for (let i = 0; i < 30; i++) {
+      glowDots.push({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: 1.5 + Math.random() * 2.5,
+        speedY: 0.25 + Math.random() * 0.55,
+        alpha: 0.2 + Math.random() * 0.45
+      });
+    }
+
+    function spawnTrailSpark(x, y) {
+      const palette = ["#ffd54f", "#ffe082", "#ffb300", "#ff80ab", "#ffffff"];
+      for (let i = 0; i < 4; i++) {
+        sparks.push({
+          x: x + (Math.random() - 0.5) * 10,
+          y: y + (Math.random() - 0.5) * 8,
+          vx: (Math.random() - 0.5) * 1.8,
+          vy: 0.6 + Math.random() * 1.6,
+          color: palette[Math.floor(Math.random() * palette.length)],
+          size: 1.8 + Math.random() * 2.2,
+          life: 24 + Math.random() * 14,
+          maxLife: 38
+        });
+      }
+    }
+
+    function burstFirework(x, y) {
+      const palette = ["#ffd54f", "#ffe082", "#ffb300", "#ff80ab", "#e1bee7", "#ab47bc", "#ffffff"];
+      for (let i = 0; i < 58; i++) {
+        const angle = (Math.PI * 2 * i) / 58 + (Math.random() - 0.5) * 0.2;
+        const speed = 1.8 + Math.random() * 5.2;
+        sparks.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          color: palette[Math.floor(Math.random() * palette.length)],
+          size: 2.2 + Math.random() * 2.5,
+          life: 55 + Math.random() * 28,
+          maxLife: 83
+        });
+      }
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, w, h);
+
+      // Soft glowing golden dots
+      for (const d of glowDots) {
+        d.y += d.speedY;
+        if (d.y > h + 10) {
+          d.y = -10;
+          d.x = Math.random() * w;
+        }
+        ctx.globalAlpha = d.alpha;
+        ctx.fillStyle = "#ffd54f";
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Falling cute emojis
+      for (const f of falling) {
+        f.y += f.speedY;
+        f.sway += f.swaySpeed;
+        f.x += Math.sin(f.sway) * 0.6;
+        if (f.y > h + 30) {
+          f.y = -30;
+          f.x = Math.random() * w;
+        }
+        ctx.globalAlpha = f.alpha;
+        ctx.font = `${f.size}px sans-serif`;
+        ctx.fillText(f.emoji, f.x, f.y);
+      }
+
+      // Firework sparks
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const s = sparks[i];
+        s.x += s.vx;
+        s.y += s.vy;
+        s.vy += 0.065;
+        s.vx *= 0.985;
+        s.life--;
+        ctx.globalAlpha = Math.max(0, s.life / s.maxLife);
+        ctx.fillStyle = s.color;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+        ctx.fill();
+        if (s.life <= 0) sparks.splice(i, 1);
+      }
+
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(animate);
+    }
+
+    window.onload = function () {
+      animate();
+    };
+  </script>
+</body>
+</html>
